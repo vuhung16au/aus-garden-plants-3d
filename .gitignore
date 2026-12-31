@@ -1,0 +1,8 @@
+TODOs/
+
+*.blend1
+*.blend2
+*.blend@
+__pycache__/
+*.py[cod]
+.DS_Store

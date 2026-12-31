@@ -1,6 +1,6 @@
 # Plant & Turf Render Gallery
 
-Visual catalog of all **49** procedural 3D plant, flower variant, screening bamboo, and lawn turf models in this repository (rendered at 1200×1200 in Blender 5.x Cycles).
+Visual catalog of all **52** procedural 3D plant, flower variant, screening bamboo, and lawn turf models in this repository (rendered at 1200×1200 in Blender 5.x Cycles).
 
 ---
 
@@ -85,6 +85,9 @@ Visual catalog of all **49** procedural 3D plant, flower variant, screening bamb
 | Plant | Preview | Blend & Info |
 |---|---|---|
 | **Bird's Nest Fern** (*Asplenium australasicum*) | ![Bird's Nest Fern](../renders/birds_nest_fern_preview.png) | [`birds_nest_fern.blend`](../blends/birds_nest_fern.blend) |
+| **Heliconia ‘Nickeriensis’** (*H. psittacorum x marginata*) | ![Heliconia Nickeriensis](../renders/heliconia_nickeriensis_preview.png) | [`heliconia_nickeriensis.blend`](../blends/heliconia_nickeriensis.blend) · [Info](plants/heliconia_nickeriensis.md) |
+| **Paddle Leaf Anthurium** (*Anthurium coriaceum*) | ![Anthurium coriaceum](../renders/anthurium_coriaceum_preview.png) | [`anthurium_coriaceum.blend`](../blends/anthurium_coriaceum.blend) · [Info](plants/anthurium_coriaceum.md) |
+| **Ribbon Plant** (*Chlorophytum comosum*) | ![Chlorophytum comosum](../renders/chlorophytum_comosum_preview.png) | [`chlorophytum_comosum.blend`](../blends/chlorophytum_comosum.blend) · [Info](plants/chlorophytum_comosum.md) |
 | **Imperial Bromeliad** (*Alcantarea imperialis*) | ![Imperial Bromeliad](../renders/imperial_bromeliad_preview.png) | [`imperial_bromeliad.blend`](../blends/imperial_bromeliad.blend) · [Info](plants/imperial_bromeliad.md) |
 | **Elephant's Ears** (*Alocasia macrorrhizos*) | ![Alocasia](../renders/alocasia_preview.png) | [`alocasia.blend`](../blends/alocasia.blend) · [Info](plants/alocasia.md) |
 | **Big Columnar Cactus** (*Cereus repandus*) | ![Big Cactus](../renders/big_cactus_preview.png) | [`big_cactus.blend`](../blends/big_cactus.blend) · [Info](plants/big_cactus.md) |

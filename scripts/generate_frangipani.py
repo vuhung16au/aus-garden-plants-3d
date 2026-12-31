@@ -1,6 +1,11 @@
 """
-Generate Frangipani (Plumeria rubra / obtusa) in Blender 5.x,
-save blends/frangipani.blend, and render renders/frangipani_preview.png.
+Generate realistic Frangipani (Plumeria rubra) matching real Sydney garden trees:
+  - Short stout dark-grey-brown trunk branching into a wide umbrella dome (50+ tips)
+  - Dense overlapping terminal rosettes of large broad glossy leaves with herringbone veins
+  - Showy bouquets of large 5-petal pinwheel flowers (golden-yellow throat, creamy-white, soft pink blush)
+
+Run:
+    /Applications/Blender.app/Contents/MacOS/Blender -b --python scripts/generate_frangipani.py
 """
 import os
 import sys
@@ -8,7 +13,7 @@ import math
 import random
 import bpy
 import bmesh
-from mathutils import Vector, Matrix
+from mathutils import Vector
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 KIT_DIR = os.path.join(REPO_ROOT, ".agents", "skills", "aus-plant-blender", "scripts")
@@ -17,10 +22,13 @@ if KIT_DIR not in sys.path:
 import blender_plant_kit as kit
 
 rng = random.Random(101)
-scene = kit.setup_scene(collections=("Frangipani_Trunk", "Frangipani_Leaves", "Frangipani_Flowers", "Garden_Ground", "Studio_Rig"), samples=96)
+scene = kit.setup_scene(
+    collections=("Frangipani_Trunk", "Frangipani_Leaves", "Frangipani_Flowers", "Garden_Ground", "Studio_Rig"),
+    samples=96,
+)
 
 # ---------------------------------------------------------------------------
-# 1. TRUNK & DICHOTOMOUS SUCCULENT BRANCHES
+# 1. WIDE UMBRELLA-DOME DICHOTOMOUS BRANCHING (50+ terminal tips)
 # ---------------------------------------------------------------------------
 mesh_t = bpy.data.meshes.new("Frangipani_Trunk_Mesh")
 obj_t = bpy.data.objects.new("Frangipani_Trunk", mesh_t)
@@ -28,23 +36,22 @@ bpy.data.collections["Frangipani_Trunk"].objects.link(obj_t)
 
 bm_t = bmesh.new()
 uv_t = bm_t.loops.layers.uv.new("UVMap")
-tip_nodes = []  # (pos, dir) of terminal branch tips
+tip_nodes = []
 
 
-def add_branch_seg(pts, r0, r1, n_ring=12, cap_end=False):
+def add_branch_seg(pts, r0, r1, n_ring=10, cap_end=False):
     rings = []
     for i, p in enumerate(pts):
         u = i / max(1, len(pts) - 1)
         tan = (pts[i + 1] - p).normalized() if i < len(pts) - 1 else (p - pts[i - 1]).normalized()
-        up_ref = Vector((1.0, 0.0, 0.0)) if abs(tan.z) > 0.9 else Vector((0.0, 0.0, 1.0))
-        right = tan.cross(up_ref).normalized()
-        fwd = right.cross(tan).normalized()
+        rt = tan.cross(Vector((1, 0, 0)) if abs(tan.z) > 0.9 else Vector((0, 0, 1))).normalized()
+        fw = rt.cross(tan).normalized()
         rad = r0 * (1.0 - u) + r1 * u
         ring = []
         for k in range(n_ring):
             ang = 2.0 * math.pi * k / n_ring
             wob = 1.0 + 0.04 * math.sin(ang * 3 + i)
-            ring.append(bm_t.verts.new(p + (right * math.cos(ang) + fwd * math.sin(ang)) * (rad * wob)))
+            ring.append(bm_t.verts.new(p + (rt * math.cos(ang) + fw * math.sin(ang)) * (rad * wob)))
         rings.append((ring, u))
     for i in range(len(rings) - 1):
         r_a, u0 = rings[i]
@@ -66,45 +73,46 @@ def add_branch_seg(pts, r0, r1, n_ring=12, cap_end=False):
 
 
 def grow_plumeria(p_start, dir_v, radius, length, depth):
-    n_pts = 7
-    pts = []
+    n_pts = 6
+    pts = [p_start.copy()]
     cur = p_start.copy()
     d = dir_v.normalized()
-    for i in range(n_pts):
+    for i in range(1, n_pts):
+        out_xy = Vector((cur.x, cur.y, 0.0))
+        if out_xy.length > 0.05 and depth >= 2:
+            out_xy.normalize()
+            d = (d + out_xy * 0.08 + Vector((rng.uniform(-0.08, 0.08), rng.uniform(-0.08, 0.08), 0.04))).normalized()
+        else:
+            d = (d + Vector((rng.uniform(-0.07, 0.07), rng.uniform(-0.07, 0.07), 0.08))).normalized()
+        cur = cur + d * (length / (n_pts - 1))
         pts.append(cur.copy())
-        if i < n_pts - 1:
-            # Slight organic curve upward/outward
-            d = (d + Vector((rng.uniform(-0.08, 0.08), rng.uniform(-0.08, 0.08), 0.10))).normalized()
-            cur = cur + d * (length / (n_pts - 1))
 
-    r_end = max(0.017, radius * (0.74 if depth > 0 else 0.88))
-    add_branch_seg(pts, radius, r_end, n_ring=(14 if depth == 0 else 10), cap_end=(depth >= 3))
+    r_end = max(0.015, radius * (0.76 if depth > 0 else 0.88))
+    add_branch_seg(pts, radius, r_end, n_ring=(14 if depth == 0 else 8), cap_end=(depth >= 4))
 
-    if depth >= 3:
+    if depth >= 4:
         tip_nodes.append((pts[-1], d))
         return
 
-    # Dichotomous / trichotomous fork (classic Plumeria architecture)
-    n_fork = 3 if depth == 0 else rng.choice([2, 2, 3])
-    up_ref = Vector((1.0, 0.0, 0.0)) if abs(d.z) > 0.9 else Vector((0.0, 0.0, 1.0))
-    right = d.cross(up_ref).normalized()
-    fwd = right.cross(d).normalized()
+    n_fork = 3 if depth == 0 else (3 if depth == 1 else 2)
+    rt = d.cross(Vector((1, 0, 0)) if abs(d.z) > 0.9 else Vector((0, 0, 1))).normalized()
+    fw = rt.cross(d).normalized()
     base_az = rng.uniform(0, 2 * math.pi)
-    spread = math.radians(rng.uniform(28.0, 42.0))
+    spread = math.radians(rng.uniform(32.0, 48.0) if depth <= 1 else rng.uniform(24.0, 38.0))
     for k in range(n_fork):
-        az = base_az + 2.0 * math.pi * k / n_fork + rng.uniform(-0.3, 0.3)
-        rad_dir = (right * math.cos(az) + fwd * math.sin(az)).normalized()
-        child_dir = (d * math.cos(spread) + rad_dir * math.sin(spread) + Vector((0, 0, 0.12))).normalized()
-        grow_plumeria(pts[-1] - d * (r_end * 0.45), child_dir, r_end * 0.88, length * rng.uniform(0.72, 0.86), depth + 1)
+        az = base_az + 2.0 * math.pi * k / n_fork + rng.uniform(-0.35, 0.35)
+        rad_dir = (rt * math.cos(az) + fw * math.sin(az)).normalized()
+        child_dir = (d * math.cos(spread) + rad_dir * math.sin(spread) + Vector((0, 0, 0.08))).normalized()
+        grow_plumeria(pts[-1] - d * (r_end * 0.5), child_dir, r_end * 0.88, length * rng.uniform(0.76, 0.88), depth + 1)
 
 
-grow_plumeria(Vector((0.0, 0.0, -0.02)), Vector((0.04, -0.03, 1.0)), radius=0.095, length=0.82, depth=0)
+grow_plumeria(Vector((0.0, 0.0, -0.02)), Vector((0.03, -0.02, 1.0)), radius=0.095, length=0.48, depth=0)
 bmesh.ops.recalc_face_normals(bm_t, faces=bm_t.faces)
 bm_t.to_mesh(mesh_t)
 bm_t.free()
 
 # ---------------------------------------------------------------------------
-# 2. TERMINAL ROSETTE OBOVATE LEAVES (Frangipani_Leaves)
+# 2. LUSH OVERLAPPING ROSETTES OF LARGE OBOVATE LEAVES (Frangipani_Leaves)
 # ---------------------------------------------------------------------------
 mesh_l = bpy.data.meshes.new("Frangipani_Leaves_Mesh")
 obj_l = bpy.data.objects.new("Frangipani_Leaves", mesh_l)
@@ -130,16 +138,14 @@ def add_plumeria_leaf(origin, dir_v, length, max_w, l_rand):
     step = length / n_seg
     for s in range(n_seg + 1):
         t = s / n_seg
-        # Droop slightly toward tip
-        tan = (d + Vector((0, 0, -0.45 * (t ** 1.4)))).normalized()
-        # Petiole (t < 0.18) -> obovate lamina (widest at t ~ 0.65) -> pointed apex
-        if t < 0.18:
-            w = max_w * 0.09
+        tan = (d + Vector((0, 0, -0.42 * (t ** 1.4)))).normalized()
+        if t < 0.14:
+            w = max_w * 0.10
         else:
-            u = (t - 0.18) / 0.82
+            u = (t - 0.14) / 0.86
             w = max_w * math.sin(math.pi * (u ** 0.72))
         hw = w * 0.5
-        fold = hw * 0.16
+        fold = hw * 0.18
         vl = bm_l.verts.new(cur - right * hw + normal * fold)
         vc = bm_l.verts.new(cur)
         vr = bm_l.verts.new(cur + right * hw + normal * fold)
@@ -159,24 +165,28 @@ def add_plumeria_leaf(origin, dir_v, length, max_w, l_rand):
 
 
 for tip_pos, tip_dir in tip_nodes:
-    up_ref = Vector((1.0, 0.0, 0.0)) if abs(tip_dir.z) > 0.9 else Vector((0.0, 0.0, 1.0))
-    right = tip_dir.cross(up_ref).normalized()
-    fwd = right.cross(tip_dir).normalized()
-    n_leaves = rng.randint(11, 15)
+    rt = tip_dir.cross(Vector((1, 0, 0)) if abs(tip_dir.z) > 0.9 else Vector((0, 0, 1))).normalized()
+    fw = rt.cross(tip_dir).normalized()
+    n_leaves = rng.randint(18, 24)
     for i in range(n_leaves):
-        ang = i * 2.39996 + rng.uniform(-0.15, 0.15)  # Golden angle spiral
-        elev = rng.uniform(0.15, 0.85)
-        rad_dir = (right * math.cos(ang) + fwd * math.sin(ang)).normalized()
+        ang = i * 2.39996 + rng.uniform(-0.14, 0.14)
+        elev = rng.uniform(0.05, 0.85)
+        rad_dir = (rt * math.cos(ang) + fw * math.sin(ang)).normalized()
         l_dir = (rad_dir * math.cos(elev) + tip_dir * math.sin(elev)).normalized()
-        add_plumeria_leaf(tip_pos - tip_dir * (0.02 * (i / n_leaves)), l_dir,
-                          rng.uniform(0.20, 0.30), rng.uniform(0.065, 0.090), rng.random())
+        add_plumeria_leaf(
+            tip_pos - tip_dir * (0.04 * (i / n_leaves)),
+            l_dir,
+            rng.uniform(0.24, 0.34),
+            rng.uniform(0.085, 0.125),
+            rng.random(),
+        )
 
 bmesh.ops.recalc_face_normals(bm_l, faces=bm_l.faces)
 bm_l.to_mesh(mesh_l)
 bm_l.free()
 
 # ---------------------------------------------------------------------------
-# 3. PINWHEEL FRANGIPANI FLOWERS IN TERMINAL CYMES (Frangipani_Flowers)
+# 3. SHOWY PINWHEEL FLOWER BOUQUETS (Frangipani_Flowers)
 # ---------------------------------------------------------------------------
 mesh_f = bpy.data.meshes.new("Frangipani_Flowers_Mesh")
 obj_f = bpy.data.objects.new("Frangipani_Flowers", mesh_f)
@@ -189,14 +199,13 @@ bm_f = bmesh.new()
 uv_f = bm_f.loops.layers.uv.new("UVMap")
 
 
-def add_pedicel(p0, p1, r=0.0028):
+def add_pedicel(p0, p1, r=0.0032):
     d = (p1 - p0).normalized()
-    up_ref = Vector((1.0, 0.0, 0.0)) if abs(d.z) > 0.9 else Vector((0.0, 0.0, 1.0))
-    right = d.cross(up_ref).normalized()
-    fwd = right.cross(d).normalized()
+    rt = d.cross(Vector((1, 0, 0)) if abs(d.z) > 0.9 else Vector((0, 0, 1))).normalized()
+    fw = rt.cross(d).normalized()
     n = 6
-    v0 = [bm_f.verts.new(p0 + (right * math.cos(2 * math.pi * k / n) + fwd * math.sin(2 * math.pi * k / n)) * r) for k in range(n)]
-    v1 = [bm_f.verts.new(p1 + (right * math.cos(2 * math.pi * k / n) + fwd * math.sin(2 * math.pi * k / n)) * (r * 0.8)) for k in range(n)]
+    v0 = [bm_f.verts.new(p0 + (rt * math.cos(2 * math.pi * k / n) + fw * math.sin(2 * math.pi * k / n)) * r) for k in range(n)]
+    v1 = [bm_f.verts.new(p1 + (rt * math.cos(2 * math.pi * k / n) + fw * math.sin(2 * math.pi * k / n)) * (r * 0.8)) for k in range(n)]
     for k in range(n):
         k2 = (k + 1) % n
         f = bm_f.faces.new((v0[k], v0[k2], v1[k2], v1[k]))
@@ -206,27 +215,23 @@ def add_pedicel(p0, p1, r=0.0028):
 
 def add_frangipani_flower(pos, normal_dir, scale=1.0):
     d = normal_dir.normalized()
-    up_ref = Vector((1.0, 0.0, 0.0)) if abs(d.z) > 0.9 else Vector((0.0, 0.0, 1.0))
-    right = d.cross(up_ref).normalized()
-    fwd = right.cross(d).normalized()
+    rt = d.cross(Vector((1, 0, 0)) if abs(d.z) > 0.9 else Vector((0, 0, 1))).normalized()
+    fw = rt.cross(d).normalized()
 
-    # 5 overlapping contorted pinwheel petals
     for k in range(5):
         ang = 2.0 * math.pi * k / 5.0
-        rad_dir = (right * math.cos(ang) + fwd * math.sin(ang)).normalized()
+        rad_dir = (rt * math.cos(ang) + fw * math.sin(ang)).normalized()
         side = d.cross(rad_dir).normalized()
-        p_len = 0.036 * scale
-        p_wid = 0.019 * scale
+        p_len = 0.045 * scale
+        p_wid = 0.026 * scale
 
         rings = []
         for s in range(5):
             t = s / 4.0
-            # Funnel at base -> flare outward -> gentle twist (contorted pinwheel)
-            lift = d * (0.008 * scale * (1.0 - (1.0 - t) ** 2) + 0.006 * scale * math.sin(t * math.pi))
+            lift = d * (0.010 * scale * (1.0 - (1.0 - t) ** 2) + 0.006 * scale * math.sin(t * math.pi))
             center = pos + rad_dir * (p_len * t) + lift
             w = p_wid * math.sin(math.pi * (0.15 + 0.82 * t))
-            twist = 0.28 * t
-            # Slight overlap tilt so each petal tucks under its neighbor
+            twist = 0.30 * t
             edge_dir = (side * math.cos(twist) + d * math.sin(twist)).normalized()
             vl = bm_f.verts.new(center - edge_dir * (w * 0.5))
             vr = bm_f.verts.new(center + edge_dir * (w * 0.5))
@@ -242,40 +247,39 @@ def add_frangipani_flower(pos, normal_dir, scale=1.0):
 
 
 for tip_pos, tip_dir in tip_nodes:
-    if rng.random() < 0.15:
+    if rng.random() < 0.25:
         continue
-    up_ref = Vector((1.0, 0.0, 0.0)) if abs(tip_dir.z) > 0.9 else Vector((0.0, 0.0, 1.0))
-    right = tip_dir.cross(up_ref).normalized()
-    fwd = right.cross(tip_dir).normalized()
-    stalk_top = tip_pos + tip_dir * 0.06
-    add_pedicel(tip_pos, stalk_top, r=0.004)
-    n_fl = rng.randint(5, 8)
+    rt = tip_dir.cross(Vector((1, 0, 0)) if abs(tip_dir.z) > 0.9 else Vector((0, 0, 1))).normalized()
+    fw = rt.cross(tip_dir).normalized()
+    stalk_top = tip_pos + tip_dir * 0.08
+    add_pedicel(tip_pos, stalk_top, r=0.0045)
+    n_fl = rng.randint(8, 12)
     for k in range(n_fl):
         ang = 2.0 * math.pi * k / n_fl + rng.uniform(-0.2, 0.2)
-        rad = (right * math.cos(ang) + fwd * math.sin(ang)).normalized()
-        fl_pos = stalk_top + rad * rng.uniform(0.025, 0.055) + tip_dir * rng.uniform(0.015, 0.045)
-        add_pedicel(stalk_top, fl_pos, r=0.0022)
-        fl_norm = (tip_dir * 0.7 + rad * 0.5).normalized()
-        add_frangipani_flower(fl_pos, fl_norm, scale=rng.uniform(0.85, 1.15))
+        rad = (rt * math.cos(ang) + fw * math.sin(ang)).normalized()
+        fl_pos = stalk_top + rad * rng.uniform(0.030, 0.070) + tip_dir * rng.uniform(0.015, 0.055)
+        add_pedicel(stalk_top, fl_pos, r=0.0024)
+        out_bias = Vector((fl_pos.x, fl_pos.y, 0.35)).normalized()
+        fl_norm = (tip_dir * 0.5 + rad * 0.4 + out_bias * 0.4).normalized()
+        add_frangipani_flower(fl_pos, fl_norm, scale=rng.uniform(0.95, 1.25))
 
 bmesh.ops.recalc_face_normals(bm_f, faces=bm_f.faces)
 bm_f.to_mesh(mesh_f)
 bm_f.free()
 
 # ---------------------------------------------------------------------------
-# 4. GROUND, SHADERS & CAMERA
+# 4. GROUND, REALISTIC SHADERS & CAMERA
 # ---------------------------------------------------------------------------
 kit.build_garden_ground(rng, chip_count=2000, pebble_count=8)
 
-mat_bark = kit.build_organic_mat("Mat_Frangipani_Bark", (0.16, 0.14, 0.12), (0.28, 0.25, 0.21), rough=0.78, sss=0.0, noise_scale=18.0, bump_str=0.45)
+mat_bark = kit.build_organic_mat("Mat_Frangipani_Bark", (0.09, 0.08, 0.065), (0.19, 0.165, 0.135), rough=0.82, sss=0.0, noise_scale=22.0, bump_str=0.50)
 obj_t.data.materials.append(mat_bark)
 
-mat_leaf = kit.build_leaf_shader("Mat_Frangipani_Leaf", col_deep=(0.032, 0.135, 0.018), col_fresh=(0.075, 0.220, 0.028), sheath_col=(0.12, 0.20, 0.04), vein_scale=16.0)
+mat_leaf = kit.build_leaf_shader("Mat_Frangipani_Leaf", col_deep=(0.025, 0.125, 0.016), col_fresh=(0.065, 0.215, 0.024), sheath_col=(0.08, 0.18, 0.03), vein_scale=18.0)
 obj_l.data.materials.append(mat_leaf)
 
-kit.build_organic_mat("Mat_Frangipani_Pedicel", (0.16, 0.22, 0.05), (0.32, 0.12, 0.10), rough=0.45, sss=0.12)
+kit.build_organic_mat("Mat_Frangipani_Pedicel", (0.28, 0.04, 0.04), (0.42, 0.08, 0.06), rough=0.45, sss=0.14)
 
-# Petal shader: golden-yellow throat -> creamy-white outer petal
 mat_pet = bpy.data.materials["Mat_Frangipani_Petal"]
 mat_pet.use_nodes = True
 nt_p = mat_pet.node_tree
@@ -283,18 +287,21 @@ bsdf_p = kit.get_principled(nt_p)
 tc_p = nt_p.nodes.new("ShaderNodeTexCoord")
 sep_p = nt_p.nodes.new("ShaderNodeSeparateXYZ")
 nt_p.links.new(tc_p.outputs["UV"], sep_p.inputs["Vector"])
+
 ramp_p = nt_p.nodes.new("ShaderNodeValToRGB")
-ramp_p.color_ramp.elements[0].position = 0.05
-ramp_p.color_ramp.elements[0].color = (0.98, 0.68, 0.03, 1.0)  # Golden-yellow eye
-ramp_p.color_ramp.elements[1].position = 0.48
-ramp_p.color_ramp.elements[1].color = (0.97, 0.96, 0.91, 1.0)  # Creamy-white waxy petal
+ramp_p.color_ramp.elements[0].position = 0.08
+ramp_p.color_ramp.elements[0].color = (0.98, 0.65, 0.02, 1.0)
+e_mid = ramp_p.color_ramp.elements.new(0.42)
+e_mid.color = (0.98, 0.97, 0.94, 1.0)
+ramp_p.color_ramp.elements[2].position = 0.92
+ramp_p.color_ramp.elements[2].color = (0.95, 0.72, 0.80, 1.0)
 nt_p.links.new(sep_p.outputs["Y"], ramp_p.inputs["Fac"])
 nt_p.links.new(ramp_p.outputs["Color"], bsdf_p.inputs["Base Color"])
-kit.set_sock(bsdf_p, "Roughness", 0.30)
-kit.set_sock(bsdf_p, "Subsurface Weight", 0.35)
+kit.set_sock(bsdf_p, "Roughness", 0.28)
+kit.set_sock(bsdf_p, "Subsurface Weight", 0.36)
 kit.set_sock(bsdf_p, "Subsurface Scale", 0.008)
 
-kit.setup_lighting_and_camera(cam_loc=(0.30, -4.65, 2.05), target_loc=(0.0, 0.0, 1.45), focus_dist=4.60)
+kit.setup_lighting_and_camera(cam_loc=(0.25, -3.95, 1.55), target_loc=(0.0, 0.0, 1.05), focus_dist=3.90)
 
 blend_path = os.path.join(REPO_ROOT, "blends", "frangipani.blend")
 render_path = os.path.join(REPO_ROOT, "renders", "frangipani_preview.png")

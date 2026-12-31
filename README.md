@@ -32,8 +32,9 @@ Aus-garden-plants/
 | Flax Lily | *Dianella caerulea* | `blends/flax_lilies.blend` | `renders/flax_lilies_preview.png` |
 | Lilyturf | *Liriope muscari* | `blends/lilyturfs.blend` | `renders/lilyturfs_preview.png` |
 
-## Documentation
+## Render Gallery & Documentation
 
+- **[Plant & Turf Render Gallery (`docs/gallery.md`)](docs/gallery.md)** — Visual catalog of all 49 rendered `.blend` models
 - [Quickstart Guide](QUICKSTART.md)
 - [Scripts Guide](docs/scripts.md)
 - [Blends Guide](docs/blends.md)

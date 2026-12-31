@@ -34,7 +34,8 @@ Aus-garden-plants/
 
 ## Render Gallery & Documentation
 
-- **[Plant & Turf Render Gallery (`docs/gallery.md`)](docs/gallery.md)** — Visual catalog of all 49 rendered `.blend` models
+- **[Plant & Turf Render Gallery (`docs/gallery.md`)](docs/gallery.md)** — Visual catalog of all 58 rendered `.blend` models
+- **[WIP / Needs Fix Gallery (`docs/gallery-needs-fix.md`)](docs/gallery-needs-fix.md)** — 6 plants currently marked WIP (needs fix)
 - [Quickstart Guide](QUICKSTART.md)
 - [Scripts Guide](docs/scripts.md)
 - [Blends Guide](docs/blends.md)

@@ -1,6 +1,6 @@
 # Plant & Turf Render Gallery
 
-Visual catalog of all **52** procedural 3D plant, flower variant, screening bamboo, and lawn turf models in this repository (rendered at 1200×1200 in Blender 5.x Cycles).
+Visual catalog of all **58** procedural 3D plant, flower variant, screening bamboo, and lawn turf models in this repository (rendered at 1200×1200 in Blender 5.x Cycles). Plants currently marked WIP (needs fix) are listed in the [WIP / Needs Fix Gallery](gallery-needs-fix.md).
 
 ---
 
@@ -12,6 +12,9 @@ Visual catalog of all **52** procedural 3D plant, flower variant, screening bamb
 | **Frangipani** (*Plumeria rubra*) | ![Frangipani](../renders/frangipani_preview.png) | [`frangipani.blend`](../blends/frangipani.blend) · [Info](plants/frangipani.md) |
 | **Japanese Maple** (*Acer palmatum*) | ![Japanese Maple](../renders/japanese_maple_preview.png) | [`japanese_maple.blend`](../blends/japanese_maple.blend) |
 | **Kentia Palm** (*Howea forsteriana*) | ![Kentia Palm](../renders/kentia_palm_preview.png) | [`kentia_palm.blend`](../blends/kentia_palm.blend) |
+| **Kentia Palm (Small)** (*Howea forsteriana*) | ![Kentia Palm Small](../renders/kentia_palm_small_preview.png) | [`kentia_palm_small.blend`](../blends/kentia_palm_small.blend) |
+| **Kentia Palm (Medium)** (*Howea forsteriana*) | ![Kentia Palm Medium](../renders/kentia_palm_medium_preview.png) | [`kentia_palm_medium.blend`](../blends/kentia_palm_medium.blend) |
+| **Kentia Palm (Big)** (*Howea forsteriana*) | ![Kentia Palm Big](../renders/kentia_palm_big_preview.png) | [`kentia_palm_big.blend`](../blends/kentia_palm_big.blend) |
 
 ---
 
@@ -20,9 +23,17 @@ Visual catalog of all **52** procedural 3D plant, flower variant, screening bamb
 | Plant | Preview | Blend & Info |
 |---|---|---|
 | **Lilly Pilly** (*Syzygium australe*) | ![Lilly Pilly](../renders/lilly_pilly_preview.png) | [`lilly_pilly.blend`](../blends/lilly_pilly.blend) · [Info](plants/lilly_pilly.md) |
+| **Lilly Pilly (Small)** (*Syzygium australe*) | ![Lilly Pilly Small](../renders/lilly_pilly_small_preview.png) | [`lilly_pilly_small.blend`](../blends/lilly_pilly_small.blend) · [Info](plants/lilly_pilly.md) |
+| **Lilly Pilly (Medium)** (*Syzygium australe*) | ![Lilly Pilly Medium](../renders/lilly_pilly_medium_preview.png) | [`lilly_pilly_medium.blend`](../blends/lilly_pilly_medium.blend) · [Info](plants/lilly_pilly.md) |
+| **Lilly Pilly (Big)** (*Syzygium australe*) | ![Lilly Pilly Big](../renders/lilly_pilly_big_preview.png) | [`lilly_pilly_big.blend`](../blends/lilly_pilly_big.blend) · [Info](plants/lilly_pilly.md) |
 | **Dwarf Bottlebrush** (*Callistemon* ‘Little John’) | ![Bottlebrush](../renders/bottlebrush_preview.png) | [`bottlebrush.blend`](../blends/bottlebrush.blend) · [Info](plants/bottlebrush.md) |
+| **Dwarf Bottlebrush (Small)** (*Callistemon* ‘Little John’) | ![Bottlebrush Small](../renders/bottlebrush_small_preview.png) | [`bottlebrush_small.blend`](../blends/bottlebrush_small.blend) · [Info](plants/bottlebrush.md) |
+| **Dwarf Bottlebrush (Medium)** (*Callistemon* ‘Little John’) | ![Bottlebrush Medium](../renders/bottlebrush_medium_preview.png) | [`bottlebrush_medium.blend`](../blends/bottlebrush_medium.blend) · [Info](plants/bottlebrush.md) |
+| **Dwarf Bottlebrush (Big)** (*Callistemon* ‘Little John’) | ![Bottlebrush Big](../renders/bottlebrush_big_preview.png) | [`bottlebrush_big.blend`](../blends/bottlebrush_big.blend) · [Info](plants/bottlebrush.md) |
 | **Coastal Rosemary** (*Westringia fruticosa*) | ![Westringia](../renders/westringia_preview.png) | [`westringia.blend`](../blends/westringia.blend) · [Info](plants/westringia.md) |
-| **Sacred Bamboo** (*Nandina domestica*) | ![Nandina](../renders/nandina_domestica_preview.png) | [`nandina_domestica.blend`](../blends/nandina_domestica.blend) · [Info](plants/nandina_domestica.md) |
+| **Coastal Rosemary (Small)** (*Westringia fruticosa*) | ![Westringia Small](../renders/westringia_small_preview.png) | [`westringia_small.blend`](../blends/westringia_small.blend) · [Info](plants/westringia.md) |
+| **Coastal Rosemary (Medium)** (*Westringia fruticosa*) | ![Westringia Medium](../renders/westringia_medium_preview.png) | [`westringia_medium.blend`](../blends/westringia_medium.blend) · [Info](plants/westringia.md) |
+| **Coastal Rosemary (Big)** (*Westringia fruticosa*) | ![Westringia Big](../renders/westringia_big_preview.png) | [`westringia_big.blend`](../blends/westringia_big.blend) · [Info](plants/westringia.md) |
 
 ---
 
@@ -60,9 +71,6 @@ Visual catalog of all **52** procedural 3D plant, flower variant, screening bamb
 
 | Variant | Preview | Blend & Info |
 |---|---|---|
-| **Bird of Paradise** (*Strelitzia reginae*) | ![Strelitzia reginae](../renders/strelitzia_reginae_preview.png) | [`strelitzia_reginae.blend`](../blends/strelitzia_reginae.blend) · [Info](plants/strelitzia_reginae.md) |
-| **Giant White** (*Strelitzia nicolai*) | ![Strelitzia nicolai](../renders/strelitzia_nicolai_preview.png) | [`strelitzia_nicolai.blend`](../blends/strelitzia_nicolai.blend) · [Info](plants/strelitzia_nicolai.md) |
-| **Rush-leafed** (*Strelitzia juncea*) | ![Strelitzia juncea](../renders/strelitzia_juncea_preview.png) | [`strelitzia_juncea.blend`](../blends/strelitzia_juncea.blend) · [Info](plants/strelitzia_juncea.md) |
 | **Mandela's Gold** (*S. reginae* ‘Mandela's Gold’) | ![Mandela's Gold](../renders/strelitzia_mandela_gold_preview.png) | [`strelitzia_mandela_gold.blend`](../blends/strelitzia_mandela_gold.blend) · [Info](plants/strelitzia_mandela_gold.md) |
 
 ---
@@ -91,8 +99,6 @@ Visual catalog of all **52** procedural 3D plant, flower variant, screening bamb
 | **Imperial Bromeliad** (*Alcantarea imperialis*) | ![Imperial Bromeliad](../renders/imperial_bromeliad_preview.png) | [`imperial_bromeliad.blend`](../blends/imperial_bromeliad.blend) · [Info](plants/imperial_bromeliad.md) |
 | **Elephant's Ears** (*Alocasia macrorrhizos*) | ![Alocasia](../renders/alocasia_preview.png) | [`alocasia.blend`](../blends/alocasia.blend) · [Info](plants/alocasia.md) |
 | **Big Columnar Cactus** (*Cereus repandus*) | ![Big Cactus](../renders/big_cactus_preview.png) | [`big_cactus.blend`](../blends/big_cactus.blend) · [Info](plants/big_cactus.md) |
-| **Pigface** (*Carpobrotus glaucescens*) | ![Pigface](../renders/carpobrotus_glaucescens_preview.png) | [`carpobrotus_glaucescens.blend`](../blends/carpobrotus_glaucescens.blend) · [Info](plants/carpobrotus_glaucescens.md) |
-| **Creeping Boobialla** (*Myoporum parvifolium*) | ![Boobialla](../renders/creeping_boobialla_preview.png) | [`creeping_boobialla.blend`](../blends/creeping_boobialla.blend) · [Info](plants/creeping_boobialla.md) |
 
 ---
 
